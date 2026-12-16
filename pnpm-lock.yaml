@@ -245,6 +245,9 @@ importers:
       '@corridor/types':
         specifier: workspace:*
         version: link:../types
+      '@stellar/stellar-sdk':
+        specifier: ^17.4.0
+        version: 17.4.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
