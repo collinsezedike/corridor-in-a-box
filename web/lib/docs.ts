@@ -94,6 +94,7 @@ packages/
   otel/          OpenTelemetry adapters for the engine's Metrics and Logger
   cli/           validate a manifest; print an offline runnability plan
   probe/         probe an anchor's SEP conformance from its stellar.toml
+  receipts/      signed transfer receipt types and Zod schema
   registry/      read conformance attestations from the on-chain registry
   attester/      submit probe results to the registry via the attester contract
 contracts/       Soroban registry + attester contracts
