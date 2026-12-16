@@ -3,6 +3,7 @@
 use super::*;
 use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env, String};
+use std::format;
 
 struct Fixture {
     env: Env,
