@@ -7,13 +7,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it reache
 
 ## [Unreleased]
 
-### Added — ed25519 receipt signature verification (#845)
-
-- `@corridor/receipts` exports `verifyReceiptSignature` with distinct errors for malformed input, invalid public keys and invalid signatures.
-
 ### Added — signed receipt types and schema (#842)
 
 - `@corridor/receipts` defines the shared `Receipt` type and Zod schema, including provenance, SEP status values and decimal-string `Money` amounts.
+
+### Added — ed25519 receipt signature verification (#845)
+
+- `@corridor/receipts` exports `verifyReceiptSignature` with distinct errors for malformed input, invalid public keys and invalid signatures.
 
 ### Changed — MoneyGram Access probe (#223)
 
