@@ -7,6 +7,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it reache
 
 ## [Unreleased]
 
+### Added — receipts contract reads and pagination (#898)
+
+- `contracts/receipts` stores compact receipt records, exposes `get_receipt(hash)` and page-bounded `receipts_for(domain, cursor, limit)`, and accepts signed receipt submissions against the bound domain key.
+
 ### Added — receipts contract domain key bindings (#890)
 
 - `contracts/receipts` adds admin and attester roles plus attester-authorised `bind_key(domain, key)` storage.
