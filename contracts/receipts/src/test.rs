@@ -364,3 +364,113 @@ fn receipts_for_is_scoped_to_the_requested_domain() {
     assert_eq!(second_page.len(), 1);
     assert_eq!(second_page.get(0).unwrap().id, second_id);
 }
+
+#[test]
+fn submit_rejects_signature_from_another_key() {
+    let f = setup();
+    let d = domain(&f.env);
+    let seed = 7u8;
+    bind_signing_key(&f, &d, seed);
+    let body_text = r#"{"id":"tx-1","status":"completed"}"#;
+    let timestamp = 1_797_422_400u64;
+    let host = "api.anchor.example";
+    // signature from a different key (seed 8)
+    let (h, body, signature) = signed_parts(&f, timestamp, host, body_text, 8);
+
+    let res = f.client.try_submit(&d, &timestamp, &h, &body, &signature);
+
+    assert!(matches!(res, Err(Err(_))));
+}
+
+#[test]
+fn submit_rejects_flipped_signature_byte() {
+    let f = setup();
+    let d = domain(&f.env);
+    let seed = 7u8;
+    bind_signing_key(&f, &d, seed);
+    let body_text = r#"{"id":"tx-1","status":"completed"}"#;
+    let timestamp = 1_797_422_400u64;
+    let host = "api.anchor.example";
+    let (h, body, mut signature) = signed_parts(&f, timestamp, host, body_text, seed);
+    // flip a byte in the signature
+    let mut sig_bytes = signature.to_array();
+    sig_bytes[0] ^= 0x01;
+    signature = BytesN::from_array(&f.env, &sig_bytes);
+
+    let res = f.client.try_submit(&d, &timestamp, &h, &body, &signature);
+
+    assert!(matches!(res, Err(Err(_))));
+}
+
+#[test]
+fn submit_rejects_signature_over_different_timestamp() {
+    let f = setup();
+    let d = domain(&f.env);
+    let seed = 7u8;
+    bind_signing_key(&f, &d, seed);
+    let body_text = r#"{"id":"tx-1","status":"completed"}"#;
+    let timestamp = 1_797_422_400u64;
+    let host = "api.anchor.example";
+    // sign with a different timestamp
+    let (h, body, signature) = signed_parts(&f, timestamp + 1, host, body_text, seed);
+
+    let res = f.client.try_submit(&d, &timestamp, &h, &body, &signature);
+
+    assert!(matches!(res, Err(Err(_))));
+}
+
+#[test]
+fn submit_rejects_signature_over_different_host() {
+    let f = setup();
+    let d = domain(&f.env);
+    let seed = 7u8;
+    bind_signing_key(&f, &d, seed);
+    let body_text = r#"{"id":"tx-1","status":"completed"}"#;
+    let timestamp = 1_797_422_400u64;
+    let host = "api.anchor.example";
+    // sign with a different host
+    let (h, body, signature) = signed_parts(&f, timestamp, "other.anchor.example", body_text, seed);
+
+    let res = f.client.try_submit(&d, &timestamp, &h, &body, &signature);
+
+    assert!(matches!(res, Err(Err(_))));
+}
+
+#[test]
+fn submit_rejects_missing_status() {
+    let f = setup();
+    let d = domain(&f.env);
+    let seed = 7u8;
+    bind_signing_key(&f, &d, seed);
+    let body_text = r#"{"id":"tx-1"}"#;
+    let timestamp = 1_797_422_400u64;
+    let host = "api.anchor.example";
+    let (h, body, signature) = signed_parts(&f, timestamp, host, body_text, seed);
+
+    let res = f.client.try_submit(&d, &timestamp, &h, &body, &signature);
+
+    assert_eq!(res, Err(Ok(Error::MissingStatus)));
+}
+
+#[test]
+fn receipts_for_respects_page_cap() {
+    let f = setup();
+    let d = domain(&f.env);
+    let seed = 7u8;
+    bind_signing_key(&f, &d, seed);
+    // submit 150 receipts
+    for i in 1..=150u32 {
+        let body_text = format!(r#"{{"id":"tx-{i}","status":"pending_anchor"}}"#);
+        submit_signed(
+            &f,
+            &d,
+            1_797_422_400 + i as u64,
+            "api.anchor.example",
+            &body_text,
+            seed,
+        );
+    }
+    // request 150, should get max 100
+    let page = f.client.receipts_for(&d, &0, &150);
+    assert_eq!(page.len(), 100);
+}

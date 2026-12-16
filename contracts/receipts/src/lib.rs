@@ -39,7 +39,8 @@ enum DataKey {
     Attester,
     Key(String),
     Receipt(BytesN<32>),
-    DomainReceipts(String),
+    DomainCount(String),
+    DomainReceipt(String, u32),
 }
 
 #[contracterror]
@@ -49,6 +50,7 @@ pub enum Error {
     NotInitialised = 1,
     KeyNotBound = 2,
     DuplicateReceipt = 3,
+    MissingStatus = 4,
 }
 
 fn extend_instance(env: &Env) {
@@ -208,8 +210,7 @@ impl Receipts {
         let record = ReceiptRecord {
             id: id.clone(),
             domain: domain.clone(),
-            status: extract_json_string(&env, &body, "status")
-                .unwrap_or_else(|| String::from_str(&env, "")),
+            status: extract_json_string(&env, &body, "status").ok_or(Error::MissingStatus)?,
             amount_in: extract_json_string(&env, &body, "amount_in"),
             amount_out: extract_json_string(&env, &body, "amount_out"),
             amount_fee: extract_json_string(&env, &body, "amount_fee"),
@@ -220,15 +221,13 @@ impl Receipts {
         env.storage().persistent().set(&receipt_key, &record);
         extend_persistent(&env, &receipt_key);
 
-        let list_key = DataKey::DomainReceipts(domain);
-        let mut ids: Vec<BytesN<32>> = env
-            .storage()
-            .persistent()
-            .get(&list_key)
-            .unwrap_or_else(|| Vec::new(&env));
-        ids.push_back(id.clone());
-        env.storage().persistent().set(&list_key, &ids);
-        extend_persistent(&env, &list_key);
+        let count_key = DataKey::DomainCount(domain.clone());
+        let index: u32 = env.storage().persistent().get(&count_key).unwrap_or(0);
+        let receipt_index_key = DataKey::DomainReceipt(domain.clone(), index);
+        env.storage().persistent().set(&receipt_index_key, &id);
+        extend_persistent(&env, &receipt_index_key);
+        env.storage().persistent().set(&count_key, &(index + 1));
+        extend_persistent(&env, &count_key);
         extend_instance(&env);
 
         Ok(id)
@@ -243,13 +242,9 @@ impl Receipts {
         if limit == 0 {
             return out;
         }
-        let ids: Vec<BytesN<32>> = env
-            .storage()
-            .persistent()
-            .get(&DataKey::DomainReceipts(domain))
-            .unwrap_or_else(|| Vec::new(&env));
-        let len = ids.len();
-        if cursor >= len {
+        let count_key = DataKey::DomainCount(domain.clone());
+        let total: u32 = env.storage().persistent().get(&count_key).unwrap_or(0);
+        if cursor >= total {
             return out;
         }
 
@@ -258,12 +253,14 @@ impl Receipts {
         } else {
             limit
         };
-        let end = core::cmp::min(cursor.saturating_add(page_size), len);
+        let end = core::cmp::min(cursor.saturating_add(page_size), total);
         let mut i = cursor;
         while i < end {
-            let id = ids.get_unchecked(i);
-            if let Some(record) = env.storage().persistent().get(&DataKey::Receipt(id)) {
-                out.push_back(record);
+            let receipt_index_key = DataKey::DomainReceipt(domain.clone(), i);
+            if let Some(id) = env.storage().persistent().get(&receipt_index_key) {
+                if let Some(record) = env.storage().persistent().get(&DataKey::Receipt(id)) {
+                    out.push_back(record);
+                }
             }
             i += 1;
         }
