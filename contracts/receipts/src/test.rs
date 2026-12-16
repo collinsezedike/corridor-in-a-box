@@ -429,7 +429,8 @@ fn submit_rejects_signature_over_different_host() {
     let timestamp = 1_797_422_400u64;
     let host = "api.anchor.example";
     // sign with a different host
-    let (h, body, signature) = signed_parts(&f, timestamp, "other.anchor.example", body_text, seed);
+    let (_, body, signature) = signed_parts(&f, timestamp, "other.anchor.example", body_text, seed);
+    let h = String::from_str(&f.env, host);
 
     let res = f.client.try_submit(&d, &timestamp, &h, &body, &signature);
 
