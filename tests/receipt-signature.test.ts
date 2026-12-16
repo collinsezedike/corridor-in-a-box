@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { verifyReceiptSignature } from "@corridor/receipts";
 
 const payload = new TextEncoder().encode(
-  "1797422400.api.anchor.example.{\"id\":\"tx-123\",\"status\":\"completed\"}",
+  '1797422400.api.anchor.example.{"id":"tx-123","status":"completed"}',
 );
 
 describe("verifyReceiptSignature", () => {
