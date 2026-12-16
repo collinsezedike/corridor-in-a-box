@@ -294,3 +294,6 @@ impl Receipts {
 }
 
 mod test;
+
+#[cfg(test)]
+extern crate std;
