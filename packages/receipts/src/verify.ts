@@ -2,9 +2,7 @@ import { Keypair } from "@stellar/stellar-sdk";
 import { err, ok, type Outcome } from "@corridor/types";
 
 export type ReceiptVerificationErrorCode =
-  | "MALFORMED_INPUT"
-  | "BAD_PUBLIC_KEY"
-  | "BAD_SIGNATURE";
+  "MALFORMED_INPUT" | "BAD_PUBLIC_KEY" | "BAD_SIGNATURE";
 
 export interface ReceiptVerificationError {
   readonly code: ReceiptVerificationErrorCode;
