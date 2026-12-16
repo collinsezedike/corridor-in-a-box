@@ -7,6 +7,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it reache
 
 ## [Unreleased]
 
+### Added — signed receipt types and schema (#842)
+
+- `@corridor/receipts` defines the shared `Receipt` type and Zod schema, including provenance, SEP status values and decimal-string `Money` amounts.
+
 ### Changed — MoneyGram Access probe (#223)
 
 - Re-probed 2026-11-30: SEP-24 only (no SEP-31 or SEP-6 server), SEP-10 challenge HTTP 400.
