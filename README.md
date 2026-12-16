@@ -98,7 +98,7 @@ packages/
                  `routes` shows the ranked RFC 0004 route options
 corridors/       the manifests — ALL corridor-specifics live here,
                  nowhere else (README.md there catalogues them)
-contracts/       Soroban registry + attester contracts
+contracts/       Soroban registry, attester and receipts contracts
 scripts/         reference-anchor.sh, assert-testnet-corridor.ts, the
                  corridor catalog, adapter scaffold and release checks
 docs/            onboarding, glossary, route planner guide, threat model,

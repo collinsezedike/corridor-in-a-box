@@ -15,6 +15,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it reache
 
 - `@corridor/receipts` exports `verifyReceiptSignature` with distinct errors for malformed input, invalid public keys and invalid signatures.
 
+### Added — receipts contract domain key bindings (#890)
+
+- `contracts/receipts` adds admin and attester roles plus attester-authorised `bind_key(domain, key)` storage.
+
 ### Changed — MoneyGram Access probe (#223)
 
 - Re-probed 2026-11-30: SEP-24 only (no SEP-31 or SEP-6 server), SEP-10 challenge HTTP 400.

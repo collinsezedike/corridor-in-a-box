@@ -97,7 +97,7 @@ packages/
   receipts/      signed transfer receipt types and Zod schema
   registry/      read conformance attestations from the on-chain registry
   attester/      submit probe results to the registry via the attester contract
-contracts/       Soroban registry + attester contracts
+contracts/       Soroban registry, attester and receipts contracts
 \`\`\`
 
 \`stellar/\` is the only package on the money path that touches the chain.
